@@ -28,8 +28,14 @@ class Settings(BaseSettings):
     PORT: int = 8000
 
     # External Air Quality API (Open-Meteo)
-    OPEN_METEO_AIR_QUALITY_URL: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
+    OPEN_METEO_AIR_QUALITY_URL: str = (
+        "https://air-quality-api.open-meteo.com/v1/air-quality"
+    )
     AIR_QUALITY_TIMEOUT_SECONDS: float = 10.0
+
+    # Gemini AI configuration
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.6-flash"
 
     # CORS configuration
     CORS_ORIGINS: List[str] = [
