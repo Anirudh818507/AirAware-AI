@@ -45,6 +45,9 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3000",
     ]
 
+    # Impact Tracker configuration
+    SQLITE_DB_PATH: str = "backend/data/airaware_tracker.db"
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(
