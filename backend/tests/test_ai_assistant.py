@@ -145,6 +145,38 @@ def test_ai_assistant_gemini_api_exception(client: TestClient) -> None:
     assert "temporarily unable" in data["answer"]
 
 
+def test_ai_assistant_gemini_timeout_triggers_fallback(client: TestClient) -> None:
+    """Verify that a timeout during Gemini generation triggers the deterministic fallback."""
+    import asyncio
+    sample_air_data = create_sample_air_data()
+
+    mock_client = MagicMock()
+    mock_async_client = AsyncMock()
+    mock_async_client.models.generate_content.side_effect = asyncio.TimeoutError("Gemini call timed out")
+    mock_client.aio.__aenter__.return_value = mock_async_client
+
+    with patch(
+        "backend.app.services.ai_assistant_service.air_quality_service.get_current_air_quality",
+        new_callable=AsyncMock,
+        return_value=sample_air_data,
+    ), patch.object(settings, "GEMINI_API_KEY", "mock-test-key-123"), patch(
+        "backend.app.services.ai_assistant_service.genai.Client",
+        return_value=mock_client,
+    ):
+        payload = {
+            "question": "Is it safe for children to play outside during smog?",
+            "latitude": 28.6139,
+            "longitude": 77.2090,
+        }
+        response = client.post("/api/v1/ai-assistant/ask", json=payload)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_fallback"] is True
+    assert data["ai_provider"] == "Fallback"
+    assert "temporarily unable" in data["answer"]
+
+
 def test_ai_assistant_empty_gemini_response(client: TestClient) -> None:
     """Verify that an empty response string from Gemini triggers the fallback response."""
     sample_air_data = create_sample_air_data()

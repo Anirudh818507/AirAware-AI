@@ -9,6 +9,11 @@ import { AboutSection } from './components/dashboard/AboutSection';
 import { LoadingSkeleton } from './components/common/LoadingSkeleton';
 import { ErrorCard } from './components/common/ErrorCard';
 import { EnvironmentalDashboard } from './components/dashboard/EnvironmentalDashboard';
+import { AIAssistantWidget } from './components/ai/AIAssistantWidget';
+import { DailyRoutineWidget } from './components/routine/DailyRoutineWidget';
+import { IndoorAdvisorWidget } from './components/indoor/IndoorAdvisorWidget';
+import { SustainableAlternativesWidget } from './components/mobility/SustainableAlternativesWidget';
+import { ImpactTrackerWidget } from './components/mobility/ImpactTrackerWidget';
 import { airQualityApi, healthApi } from './services/api';
 import { AirQualityResponse, HealthResponse } from './types/api';
 
@@ -85,7 +90,10 @@ export const App: React.FC = () => {
   }, [fetchHealth, fetchAirQuality]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-white font-sans">
+    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-white font-sans relative overflow-x-hidden">
+      {/* Ambient Atmospheric Backdrop Glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(16,185,129,0.12),rgba(255,255,255,0))] pointer-events-none" />
+
       {/* Top Navigation & Status Bar */}
       <Header
         activeTab={activeTab}
@@ -96,7 +104,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 relative z-10">
         {/* Tab 1: Primary Real-time Dashboard */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6 sm:space-y-8">
@@ -138,7 +146,65 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: Standards & Reference Telemetry */}
+        {/* Tab 2: Routine & AI Assistant Module */}
+        {activeTab === 'routine' && (
+          <div className="space-y-6 sm:space-y-8">
+            <LocationSelector
+              currentLocation={location}
+              onLocationChange={handleLocationChange}
+              loading={aqLoading}
+            />
+
+            {/* Personalized Daily Routine Planner (Milestone 5) */}
+            <DailyRoutineWidget
+              currentLocation={location}
+              airQuality={airQuality}
+            />
+
+            {/* AI Environmental Assistant (Milestone 4) */}
+            <AIAssistantWidget
+              currentLocation={location}
+              airQuality={airQuality}
+            />
+          </div>
+        )}
+
+        {/* Tab 3: Indoor IAQ Advisor */}
+        {activeTab === 'indoor' && (
+          <div className="space-y-6 sm:space-y-8">
+            <LocationSelector
+              currentLocation={location}
+              onLocationChange={handleLocationChange}
+              loading={aqLoading}
+            />
+
+            {/* Indoor IAQ Advisor (Milestone 6) */}
+            <IndoorAdvisorWidget
+              currentLocation={location}
+              airQuality={airQuality}
+            />
+          </div>
+        )}
+
+        {/* Tab 4: Sustainable Mobility & Impact Tracker */}
+        {activeTab === 'mobility' && (
+          <div className="space-y-6 sm:space-y-8">
+            <LocationSelector
+              currentLocation={location}
+              onLocationChange={handleLocationChange}
+              loading={aqLoading}
+            />
+
+            <SustainableAlternativesWidget
+              currentLocation={location}
+              airQuality={airQuality}
+            />
+
+            <ImpactTrackerWidget />
+          </div>
+        )}
+
+        {/* Tab 5: Standards & Reference Telemetry */}
         {activeTab === 'air-quality' && (
           <div className="space-y-6 sm:space-y-8">
             {/* Quick Location Bar */}
@@ -160,12 +226,12 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 3: About & Mission */}
+        {/* Tab 6: About & Mission */}
         {activeTab === 'about' && <AboutSection />}
       </main>
 
       {/* Modern Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/90 py-8 text-xs text-slate-500">
+      <footer className="border-t border-slate-900 bg-slate-950/90 py-8 text-xs text-slate-500 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start space-x-2">

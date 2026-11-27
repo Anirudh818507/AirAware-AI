@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import re
@@ -80,9 +81,12 @@ class DailyRoutineService:
             prompt = self._build_gemini_prompt(request, air_data, baseline)
 
             async with client.aio as async_client:
-                response = await async_client.models.generate_content(
-                    model=settings.GEMINI_MODEL,
-                    contents=prompt,
+                response = await asyncio.wait_for(
+                    async_client.models.generate_content(
+                        model=settings.GEMINI_MODEL,
+                        contents=prompt,
+                    ),
+                    timeout=settings.GEMINI_TIMEOUT_SECONDS,
                 )
 
             raw_text = response.text
